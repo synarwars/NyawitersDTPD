@@ -3,6 +3,10 @@ name: Build NyawitersDTPD APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/nyawiters.yml'
 
 jobs:
   build:
@@ -21,13 +25,14 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Extract project
+      - name: Install Android SDK packages
         run: |
-          mkdir project
-          unzip -q *.zip -d project
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract Project
+        run: |
+          mkdir -p project
+          unzip -o -q ./*.zip -d project
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -42,3 +47,4 @@ jobs:
         with:
           name: NyawitersDTPD-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
+          
